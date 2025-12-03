@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Yuan Converter">
+  <title>Yuan Converter</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: white;
+      color: #000;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .input-group {
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 20px;
+      font-size: 2rem;
+      border: 2px solid #000;
+      border-radius: 20px;
+      background: white;
+      color: #000;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      border-color: #000;
+      box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .currency-buttons {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    button {
+      flex: 1;
+      padding: 20px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: 3px solid #000;
+      border-radius: 20px;
+      background: white;
+      color: #000;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    button.active {
+      background: #000;
+      color: white;
+    }
+
+    .result {
+      padding: 40px 30px;
+      background: #f5f5f5;
+      border-radius: 25px;
+      text-align: center;
+      margin-bottom: 20px;
+      border: 3px solid #000;
+    }
+
+    .result-label {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .result-amount {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: #000;
+      word-break: break-all;
+    }
+
+    .exchange-rate {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #999;
+      margin-top: 10px;
+    }
+
+    .update-btn {
+      margin-top: 30px;
+      width: 100%;
+      background: #000;
+      color: white;
+      border: 3px solid #000;
+    }
+
+    .update-btn:hover {
+      background: #333;
+      border-color: #333;
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      input {
+        font-size: 1.5rem;
+        padding: 18px;
+      }
+
+      .result-amount {
+        font-size: 2.5rem;
+      }
+
+      button {
+        padding: 18px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>¥ Yuan Converter</h1>
+
+    <div class="input-group">
+      <label for="yuan">Enter Yuan (CNY)</label>
+      <input type="number" id="yuan" placeholder="0.00" step="0.01" inputmode="decimal">
+    </div>
+
+    <div class="input-group">
+      <label>Convert to</label>
+      <div class="currency-buttons">
+        <button id="usd-btn" class="active" onclick="selectCurrency('USD')">$ USD</button>
+        <button id="gbp-btn" onclick="selectCurrency('GBP')">£ GBP</button>
+      </div>
+    </div>
+
+    <div class="result">
+      <div class="result-label">Converted Amount</div>
+      <div class="result-amount" id="result">0.00</div>
+      <div class="exchange-rate" id="rate"></div>
+    </div>
+
+    <button class="update-btn" onclick="updateRates()">
+      🔄 Update Rates
+    </button>
+  </div>
+
+  <script>
+    let selectedCurrency = 'USD';
+    let exchangeRates = {
+      USD: 0.14,
+      GBP: 0.11
+    };
+
+    const yuanInput = document.getElementById('yuan');
+    const resultEl = document.getElementById('result');
+    const rateEl = document.getElementById('rate');
+
+    yuanInput.addEventListener('input', convertCurrency);
+
+    function selectCurrency(currency) {
+      selectedCurrency = currency;
+
+      document.getElementById('usd-btn').classList.remove('active');
+      document.getElementById('gbp-btn').classList.remove('active');
+      document.getElementById(currency.toLowerCase() + '-btn').classList.add('active');
+
+      convertCurrency();
+    }
+
+    function convertCurrency() {
+      const yuan = parseFloat(yuanInput.value) || 0;
+      const rate = exchangeRates[selectedCurrency];
+      const converted = yuan * rate;
+
+      const symbol = selectedCurrency === 'USD' ? '$' : '£';
+      resultEl.textContent = symbol + converted.toFixed(2);
+
+      if (yuan > 0) {
+        rateEl.textContent = `1 CNY = ${rate.toFixed(4)} ${selectedCurrency}`;
+      } else {
+        rateEl.textContent = '';
+      }
+    }
+
+    async function updateRates() {
+      try {
+        const response = await fetch('https://api.exchangerate-api.com/v4/latest/CNY');
+        const data = await response.json();
+
+        exchangeRates.USD = data.rates.USD;
+        exchangeRates.GBP = data.rates.GBP;
+
+        convertCurrency();
+        alert('Rates updated successfully!');
+      } catch (error) {
+        console.error('Error fetching rates:', error);
+        alert('Could not update rates. Using default values.');
+      }
+    }
+
+    // Fetch rates on load
+    updateRates();
+  </script>
+</body>
+</html>
